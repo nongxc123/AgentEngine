@@ -1,49 +1,94 @@
 # 阶段2：Skill 加载与能力配置
 
-## 前提与目标
+## 前置准备与本阶段目标
 
-完成 [阶段1](./阶段1-对话与会话管理.md) 后，你已经能管理对话。本阶段让不同会话具备不同任务指导，例如一个会话用于代码解释，另一个用于需求梳理。
+完成 [阶段1](./阶段1-对话与会话管理.md)，至少能创建 Pi session、发出一次 `prompt()`、读取回答并 `dispose()`。本阶段先学会创建和触发一个纯文字 Skill，再考虑服务如何为会话选择能力，不接脚本或插件市场。
 
-完成结果是：服务能发现 Skill、展示名称与描述、为会话启用指定 Skill，并观察它何时被加载。暂时不接脚本执行，不建设插件市场。
+准备一个独立实验目录、终端和编辑器。当前官方 [Pi 安装说明](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md#getting-started)要求 Node.js **22.19 或更新版本**；先用 `node --version` 和 `npm --version` 检查。还需要阶段1已验证可用的模型凭据；CLI 可运行 `pi` 后用 `/login`，SDK 凭据见 [Providers](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)。只验证 Skill 发现时不需要调用模型。
 
-## 先理解 Skill 的作用
+本文于 2026-12-12 核对官方资料。当前包名为 `@earendil-works/pi-coding-agent`，仓库为 [earendil-works/pi](https://github.com/earendil-works/pi)。本文链接指向会变化的 `main`；**main 的接口不保证已经发布到 npm**。开始前查看 [参考资料核对记录](./参考资料核对记录.md)，选定 npm 精确版本或 commit，并阅读同版本文档和示例，不要把旧包名、npm 包与 main 示例混用。
 
-Skill 通常是一组任务说明和附属资源。工具提供实际动作，Skill 告诉模型何时以及如何使用这些动作。加载“分析项目”的 Skill，并不自动获得读取项目文件的能力。
+## 需要安装什么，从哪里开始
 
-Skill 发现、用户选择、内容加载、模型遵循是不同环节。还要区分 Skill 目录说明的发现性加载与使用时的完整内容加载，具体行为以 Pi 文档和源码为准。不要把“文件存在”当作“本次运行已经使用”。
+若阶段1已经装好 SDK 和 TypeScript 运行器，继续使用，不必重复安装。若只是首次体验 CLI，可按官方 npm 路径安装：
 
-当前 Pi 文档说明：启动时只把 Skill 的名称、描述和路径加入系统提示，匹配任务时由模型读取完整说明，也可用 `/skill:name` 显式调用。由于阶段1禁用了工具，本阶段需要先确认自动按需读取的依赖：可以先研究显式 Skill 命令，或用仅含文本的小 Skill，由服务读取选定内容并通过受控上下文入口提供。后者是显式加载实验，不应声称已实现完整的原生按需加载流程。
+```bash
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+pi --version
+```
 
-## 建议怎么做
+上面取得当前 npm 发布版；希望可复现时给包名追加你选定的 `@精确版本`。若后面要写 SDK 实验，在自己的实验目录执行 `npm init -y` 和 `npm pkg set type=module`（让含顶层 `await` 的实验按 ES module 运行），再安装：
 
-1. 用一个只有文字、无需命令或文件访问的 Skill 做实验，例如输出固定结构的需求分析。
-2. 查看 Pi 如何通过 ResourceLoader 发现 Skill，以及如何把目录说明与完整内容交给模型。
-3. 为服务指定独立的 Skill 来源，避免自动扫描所有个人配置。先支持一个本地目录即可。
-4. 用会话能力配置记录启用的 Skill。第一版创建会话时确定，修改配置可要求新建会话，不必做运行中热更新。
-5. 记录本次 Run 使用的 Skill 来源及版本线索，例如文件内容摘要或 Git 提交。目标是以后能解释为什么两次结果不同。
+```bash
+npm install --save-exact --ignore-scripts @earendil-works/pi-coding-agent
+npm install --save-dev --save-exact tsx typescript
+```
 
-先研究原生加载方式，再决定需要包装多少。不要为了统一配置提前自建一套 Skill 标准。
+先读 [Skills：Create a skill](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#create-a-skill)，SDK 从 [04-skills.ts](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/sdk/04-skills.ts) 开始。该示例演示发现、过滤和追加 Skill；其中 `/virtual/SKILL.md` 是合成元数据示意，不是可直接触发的真实文件。先做下面的真实目录实验，再研究 override。
 
-## 需要自己做的判断
+## 最小实验：自己建目录、写文件、触发 Skill
 
-- 同名 Skill 是拒绝还是覆盖？来源优先级是什么？
-- Skill 修改后，已有会话何时采用新内容？
-- 描述与完整指令分别进入哪一部分上下文？会产生多少额外 token？
-- Skill 要求某个工具，而会话没有启用时，服务怎样反馈？
+以下路径都相对你的实验目录，**不要在服务源码目录里试验**。
 
-这里的配置对象可以包含模型、Skill 和工具选择，但先只实现当前用得到的字段。把“模型能看见某个工具”和“工具执行被允许”分开理解，后续阶段再完善执行控制。
+1. 在终端进入实验目录，执行 `mkdir -p .pi/skills/requirements-note`。
+2. 用编辑器创建 `.pi/skills/requirements-note/SKILL.md`，内容如下。目录名与 `name` 保持一致；文件名必须为 `SKILL.md`，开头的 `---` 是元数据边界。
 
-## 怎么验证
+```markdown
+---
+name: requirements-note
+description: 梳理一个产品想法的目标、约束和待确认问题。用户要求分析需求时使用。
+---
 
-选同一个任务，比较不启用 Skill、启用一个 Skill、启用两个冲突 Skill 时的行为。查看实际上下文和可用的诊断事件，不只观察输出看起来是否符合要求；模型遵循指令本身具有不确定性。
+将用户想法整理成“目标”“约束”“待确认问题”三部分。
+信息不足时明确写出待确认项，不自行编造业务规则。
+本实验只生成文字，不执行命令或修改文件。
+```
 
-完成标准：服务能列出并选择 Skill；缺失或格式异常有明确反馈；文字型 Skill 可以工作；没有因为启用 Skill 就意外开放 Shell；你能解释当前采用的是原生按需加载还是服务显式加载。
+3. 在同一个实验目录运行 `pi`。如出现项目信任提示，确认自己刚写的内容后按界面授权加载；项目资源受信任才会进入发现流程。
+4. 输入 `/skill:requirements-note 帮我分析一个家庭记账工具`。这是显式触发；冒号后是 frontmatter 的名称，后面的文字是本次用户请求。
+5. 预期回答按三部分组织。查看启动诊断和 Skill 命令是否存在；这能确认发现与显式加载，输出结构本身只能作为模型遵循情况的证据。
+6. 修改指令后在 CLI 输入 `/reload`，重新触发。然后新建会话，仅输入“帮我分析一个家庭记账工具”，观察模型是否先读取该 Skill；自动选择有不确定性，不保证每次发生。
 
-## 资料从哪里读
+Skill 是含说明与可选资源的目录，**不自动注册工具**。启动发现通常仅把名称、描述、路径放入系统提示，完整内容在匹配任务时由模型读取；显式 `/skill:name` 会展开内容。自动读取依赖可用的 `read` 工具；阶段1若禁用了所有工具，先用显式命令实验，不要把没有读文件误认为 Skill 格式无效。[官方加载机制](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#understand-how-skills-load)
 
-1. [Pi Skills 文档](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md)：先看格式、发现路径和加载机制。
-2. [Pi SDK](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md)：重点看 ResourceLoader、资源覆盖和 Skills 示例入口。
-3. [SDK 示例目录](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/sdk)：寻找 skills 与 context-files 示例，比较任务说明和项目上下文的区别。
-4. [Agent Skills 规范](https://agentskills.io/specification)：理解通用约定；实现时仍以所用 Pi 版本支持的行为为准。
+## 接到 SDK：先观察发现，再发起请求
+
+在实验目录新建自己的 `skill-lab.ts`，从官方 04 示例保留 loader 的创建、`reload()` 和 `getSkills()`，去掉虚拟 Skill 与过滤逻辑。核心可以缩成：
+
+```typescript
+import {
+  createAgentSession, DefaultResourceLoader, getAgentDir, SessionManager,
+} from "@earendil-works/pi-coding-agent";
+
+const cwd = process.cwd();
+const loader = new DefaultResourceLoader({ cwd, agentDir: getAgentDir() });
+await loader.reload();
+console.log(loader.getSkills());
+const { session } = await createAgentSession({
+  cwd, resourceLoader: loader, tools: [],
+  sessionManager: SessionManager.inMemory(),
+});
+try {
+  await session.prompt("/skill:requirements-note 分析一个家庭记账工具");
+  console.log(session.getLastAssistantText());
+} finally { session.dispose(); }
+```
+
+在该目录执行 `npx tsx skill-lab.ts`。预期先看到 Skill 元数据及 diagnostics，再看到回答；`tools: []` 用于纯文字的显式展开实验，不表示已验证原生自动按需读取。若锁定版本的项目信任或 loader 配置阻止发现，先按该版本 [Configuration](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/configuration.md) 排查，不要直接复制一个虚拟路径绕过文件加载。
+
+这段代码使用标准发现，会读取用户及项目已有配置。接入自己的服务前，再参考 [04-skills.ts](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/sdk/04-skills.ts) 的 `skillsOverride` 和 [12-full-control.ts](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/sdk/12-full-control.ts) 决定资源来源。不要把实验的默认发现当成服务已隔离个人配置。
+
+## 再自己设计什么，如何验收
+
+服务先支持一个本地 Skill 来源和创建会话时的能力选择即可。你需要自行决定：同名冲突如何处理、修改后旧会话何时生效、Skill 要求的工具没开启时如何反馈，以及如何记录本次加载的文件摘要或版本。无需提前统一所有 Skill 标准。
+
+用同一个请求比较未启用、显式启用、自动匹配和两个冲突 Skill 的行为。完成标准是能列出并选择 Skill、看到格式错误诊断、解释完整内容何时进入上下文，而且没有因 Skill 指令就意外开启 Shell。`allowed-tools` 在当前 Pi 中被解析但忽略，不能用它当权限限制。
+
+## 遇到问题去哪查
+
+- **发现不到**：检查工作目录、`SKILL.md` 大小写、frontmatter 的 `name`/`description`，看 `getSkills().diagnostics`；见 [Skills 格式与校验](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#write-portable-frontmatter)。
+- **能列出却没执行**：先显式 `/skill:requirements-note`，再检查自动读取所需工具；看 [加载机制](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md#understand-how-skills-load)。
+- **改了没生效或加载意外来源**：CLI `/reload`，SDK 重新加载资源并按所用版本更新或重建会话；查 [资源设置](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/settings.md#resources) 与 [ResourceLoader 源码](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/resource-loader.ts)。
+- **导入报错或字段不存在**：核对 npm 安装版本与示例版本，返回 [SDK](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/sdk.md) 的官方示例索引。
 
 下一步进入 [阶段3：MCP 接入与工具调用](./阶段3-MCP接入与工具调用.md)。
