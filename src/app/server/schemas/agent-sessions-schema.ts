@@ -2,6 +2,7 @@ import type {
 	SessionEntry,
 	SessionHeader,
 } from "@earendil-works/pi-coding-agent";
+import type { agentSessions } from "./table-schema.js";
 
 export type AGlistQuery = {
 	page?: number;
@@ -36,3 +37,5 @@ export interface AGSessionSnapshot {
 	entries: SessionEntry[];
 	leafId: string | null;
 }
+
+export type AgentSessionRow = typeof agentSessions.$inferSelect;
