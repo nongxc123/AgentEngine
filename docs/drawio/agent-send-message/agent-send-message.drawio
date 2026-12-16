@@ -1,0 +1,225 @@
+<mxfile host="localhost" pages="3">
+  <diagram id="t3pq0zey-4hmt" name="01 协作架构">
+    <mxGraphModel dx="1117" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;客户端&lt;/b&gt;&lt;br&gt;Browser / 前端" vertex="1">
+          <mxGeometry height="66" width="125" x="30" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;agent-route&lt;/b&gt;&lt;br&gt;POST /agent/send&lt;br&gt;sse: &quot;only&quot;" vertex="1">
+          <mxGeometry height="92" width="220" x="200" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;reply.sse.send()&lt;/b&gt;&lt;br&gt;@fastify/sse&lt;br&gt;SSE 流适配" vertex="1">
+          <mxGeometry height="92" width="200" x="500" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;agent-service&lt;/b&gt;&lt;br&gt;sendMessage()&lt;br&gt;AsyncGenerator&lt;AgentSseEvent&gt;" vertex="1">
+          <mxGeometry height="96" width="220" x="200" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;event-queue&lt;/b&gt;&lt;br&gt;buffer[] + wake&lt;br&gt;push / close / iterate" vertex="1">
+          <mxGeometry height="96" width="180" x="500" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;agentSessionsService&lt;/b&gt;&lt;br&gt;ensureSession()&lt;br&gt;saveSnapshot()" vertex="1">
+          <mxGeometry height="85" width="230" x="55" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;piAgentService&lt;/b&gt;&lt;br&gt;resumeSession / createSession&lt;br&gt;send(..., onEvent)" vertex="1">
+          <mxGeometry height="85" width="240" x="350" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;agentSessionsRepository&lt;/b&gt;&lt;br&gt;PostgreSQL · agent_sessions" vertex="1">
+          <mxGeometry height="64" width="230" x="55" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;whiteSpace=wrap;html=1;" value="&lt;b&gt;pi SDK&lt;/b&gt;&lt;br&gt;SessionManager / AgentSession&lt;br&gt;ModelRuntime / LLM" vertex="1">
+          <mxGeometry height="64" width="240" x="350" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="3" value="POST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=1;exitY=0.5;entryX=0;entryY=0.5;html=1;" target="4" value="send(gen)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.5;exitY=0;entryX=0.5;entryY=0;html=1;" target="2" value="SSE 帧：session / delta / done / error">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="26" />
+              <mxPoint x="92.5" y="26" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="5" value="sendMessage()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="24" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=1;exitY=0.35;entryX=0;entryY=0.35;html=1;" target="6" value="push()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0;exitY=0.7;entryX=1;entryY=0.7;html=1;" target="5" value="iterate()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="26" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=1;exitY=0.1;entryX=0;entryY=0.65;html=1;" target="4" value="yield AgentSseEvent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="224.6" />
+              <mxPoint x="460" y="109.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.2;exitY=1;entryX=0.5;entryY=0;html=1;" target="7" value="ensureSession / saveSnapshot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="28" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.8;exitY=1;entryX=0.5;entryY=0;html=1;" target="8" value="resume / create / send">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="29" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="9" value="findById / insert / updateSnapshot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="30" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#444444;exitX=0.5;exitY=1;entryX=0.5;entryY=0;html=1;" target="10" value="subscribe / prompt / snapshot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="ezlzb6l3-a3qd" name="02 sendMessage 时序">
+    <mxGraphModel dx="1176" dy="784" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;agent-route&lt;/b&gt;" vertex="1">
+          <mxGeometry height="760" width="120" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;agentService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="760" width="130" x="282" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;agentSessions&lt;/b&gt;&lt;br&gt;Service" vertex="1">
+          <mxGeometry height="760" width="130" x="512" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;piAgentService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="760" width="130" x="662" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;event-queue&lt;/b&gt;" vertex="1">
+          <mxGeometry height="760" width="130" x="812" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="7" edge="1" parent="1" source="2" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=80;entryX=0.5;entryY=0;entryDx=0;entryDy=80;verticalAlign=bottom;" target="3" value="sendMessage({ sessionId, message })">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=120;entryX=0.5;entryY=0;entryDx=0;entryDy=120;verticalAlign=bottom;" target="4" value="ensureSession(sessionId)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9" edge="1" parent="1" source="4" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=160;entryX=0.5;entryY=0;entryDx=0;entryDy=160;verticalAlign=bottom;" target="3" value="AgentSessionRow（不存在则 insert）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=200;entryX=0.5;entryY=0;entryDx=0;entryDy=200;verticalAlign=bottom;" target="2" value="yield session 事件">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="11" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=240;entryX=0.5;entryY=0;entryDx=0;entryDy=240;verticalAlign=bottom;" target="5" value="resumeSession(id, snapshot)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" edge="1" parent="1" source="5" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=280;entryX=0.5;entryY=0;entryDx=0;entryDy=280;verticalAlign=bottom;" target="3" value="SessionManager">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="13" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=320;entryX=0.5;entryY=0;entryDx=0;entryDy=320;verticalAlign=bottom;" target="5" value="createSession(sessionManager)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="1" source="5" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=360;entryX=0.5;entryY=0;entryDx=0;entryDy=360;verticalAlign=bottom;" target="3" value="{ session: chatSession }">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=400;entryX=0.5;entryY=0;entryDx=0;entryDy=400;verticalAlign=bottom;" target="5" value="send(..., onEvent) 不 await">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=440;entryX=0.5;entryY=0;entryDx=0;entryDy=440;verticalAlign=bottom;" target="3" value="onEvent(text_delta)（每次增量）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=480;entryX=0.5;entryY=0;entryDx=0;entryDy=480;verticalAlign=bottom;" target="6" value="push(delta)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=520;entryX=0.5;entryY=0;entryDx=0;entryDy=520;verticalAlign=bottom;" target="2" value="queue.iterate() → yield delta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="19" edge="1" parent="1" source="5" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=560;entryX=0.5;entryY=0;entryDx=0;entryDy=560;verticalAlign=bottom;" target="3" value="PiTurnResult { ok, snapshot }">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=600;entryX=0.5;entryY=0;entryDx=0;entryDy=600;verticalAlign=bottom;" target="4" value="saveSnapshot(session.id, snapshot)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" edge="1" parent="1" source="4" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=640;entryX=0.5;entryY=0;entryDx=0;entryDy=640;verticalAlign=bottom;" target="3" value="成功 / 抛错">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=680;entryX=0.5;entryY=0;entryDx=0;entryDy=680;verticalAlign=bottom;" target="6" value="push(done | error); close()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=720;entryX=0.5;entryY=0;entryDx=0;entryDy=720;verticalAlign=bottom;" target="2" value="queue.iterate() 排空 → yield done | error">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="kih1e7je-8wqg" name="03 Route 流式输出">
+    <mxGraphModel dx="1117" dy="745" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;客户端&lt;/b&gt;" vertex="1">
+          <mxGeometry height="720" width="130" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;agent-route&lt;/b&gt;" vertex="1">
+          <mxGeometry height="720" width="130" x="170" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;@fastify/sse&lt;/b&gt;" vertex="1">
+          <mxGeometry height="720" width="130" x="347" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;agentService&lt;/b&gt;" vertex="1">
+          <mxGeometry height="720" width="130" x="544" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;size=40;fontSize=10;whiteSpace=wrap;html=1;" value="&lt;b&gt;event-queue&lt;/b&gt;" vertex="1">
+          <mxGeometry height="720" width="130" x="801" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="7" edge="1" parent="1" source="2" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=80;entryX=0.5;entryY=0;entryDx=0;entryDy=80;verticalAlign=bottom;" target="3" value="POST /agent/send">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="8" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=120;entryX=0.5;entryY=0;entryDx=0;entryDy=120;verticalAlign=bottom;" target="5" value="sendMessage({ sessionId, message })">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9" edge="1" parent="1" source="5" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=160;entryX=0.5;entryY=0;entryDx=0;entryDy=160;verticalAlign=bottom;" target="3" value="AsyncGenerator（尚未执行）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" edge="1" parent="1" source="3" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=200;entryX=0.5;entryY=0;entryDx=0;entryDy=200;verticalAlign=bottom;" target="4" value="reply.sse.send(generator)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="11" edge="1" parent="1" source="4" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=240;entryX=0.5;entryY=0;entryDx=0;entryDy=240;verticalAlign=bottom;" target="5" value="gen.next() 开始消费">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="12" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=280;entryX=0.5;entryY=0;entryDx=0;entryDy=280;verticalAlign=bottom;" target="4" value="yield session 事件">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="13" edge="1" parent="1" source="4" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=320;entryX=0.5;entryY=0;entryDx=0;entryDy=320;verticalAlign=bottom;" target="2" value="SSE event: session">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="14" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=360;entryX=0.5;entryY=0;entryDx=0;entryDy=360;verticalAlign=bottom;" target="6" value="for await queue.iterate()（无事件则挂起）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=400;entryX=0.5;entryY=0;entryDx=0;entryDy=400;verticalAlign=bottom;" target="6" value="onEvent(text_delta) → push(delta)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="6" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=440;entryX=0.5;entryY=0;entryDx=0;entryDy=440;verticalAlign=bottom;" target="5" value="返回 delta，唤醒 iterate()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=480;entryX=0.5;entryY=0;entryDx=0;entryDy=480;verticalAlign=bottom;" target="4" value="yield delta 事件">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" edge="1" parent="1" source="4" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=520;entryX=0.5;entryY=0;entryDx=0;entryDy=520;verticalAlign=bottom;" target="2" value="SSE event: delta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="19" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=560;entryX=0.5;entryY=0;entryDx=0;entryDy=560;verticalAlign=bottom;" target="6" value="保存快照后 push(done | error); close()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="6" style="endArrow=open;dashed=1;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=600;entryX=0.5;entryY=0;entryDx=0;entryDy=600;verticalAlign=bottom;" target="5" value="排空后 iterate() 结束">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" edge="1" parent="1" source="5" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=640;entryX=0.5;entryY=0;entryDx=0;entryDy=640;verticalAlign=bottom;" target="4" value="yield done | error；生成器结束">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" source="4" style="endArrow=block;fontSize=10;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=680;entryX=0.5;entryY=0;entryDx=0;entryDy=680;verticalAlign=bottom;" target="2" value="SSE event: done | error；连接结束">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

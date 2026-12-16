@@ -4,53 +4,29 @@ import {
 	AGlistQuerySchema,
 } from "../schemas/agent-sessions-schema.js";
 import { success } from "../schemas/global-schema.js";
-import { agentSessions } from "../schemas/table-schema.js";
+import agentSessionsService from "../services/agent-sessions-service.js";
 
 export default async function agentSessionsRoutes(app: FastifyInstance) {
-	app.get("", async () => {
-		const result = await app.db
-			.select()
-			.from(agentSessions)
-			.orderBy(agentSessions.createdAt);
-		return success(result);
-	});
+	const sessionService = await agentSessionsService(app);
 
 	app.get<{ Querystring: AGlistQuery }>(
 		"/page",
 		{ schema: { querystring: AGlistQuerySchema } },
 		async (req) => {
-			const page = req.query.page ?? 1;
-			const size = req.query.size ?? 10;
-			const offset = (page - 1) * size;
-
-			const total = await app.db.$count(agentSessions);
-
-			const list = await app.db
-				.select()
-				.from(agentSessions)
-				.orderBy(agentSessions.createdAt)
-				.limit(size)
-				.offset(offset);
-
-			return success({
-				list,
-				total,
-				page,
-				size,
-			});
+			return success(
+				await sessionService.listSessionsPage(
+					req.query.page ?? 0,
+					req.query.size ?? 10,
+				),
+			);
 		},
 	);
 
 	app.post("/new", async () => {
-		const sessionId = crypto.randomUUID().toString();
-
-		await app.db.insert(agentSessions).values({
-			id: sessionId,
-			snapshot: null,
-		});
+		const session = await sessionService.ensureSession(null);
 
 		return success({
-			sessionId: sessionId,
+			sessionId: session.id,
 		});
 	});
 }
